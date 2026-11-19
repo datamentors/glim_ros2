@@ -54,6 +54,7 @@
 #include <glim/mapping/async_global_mapping.hpp>
 #include <glim_ros/ros_compatibility.hpp>
 #include <glim_ros/ros_qos.hpp>
+#include <glim_ros/relocation_config.hpp>
 
 namespace glim {
 
@@ -496,9 +497,7 @@ std::string create_effective_config_from_ros_params(
   const auto config_global_mapping_reloc_path = effective_path / "config_global_mapping_reloc.json";
   if (boost::filesystem::exists(config_global_mapping_reloc_path)) {
     auto config_global_mapping_reloc = load_json(config_global_mapping_reloc_path);
-    auto& global_mapping_reloc = config_global_mapping_reloc["global_mapping_reloc"];
-    global_mapping_reloc["reference_map_path"] =
-      declare_and_get<std::string>(node, "global_mapping_reloc.reference_map_path", global_mapping_reloc.value("reference_map_path", ""));
+    apply_relocation_parameters(node, config_global_mapping_reloc);
     save_json(config_global_mapping_reloc_path, config_global_mapping_reloc);
   }
 

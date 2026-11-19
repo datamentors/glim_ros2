@@ -103,4 +103,11 @@ if(BUILD_WITH_VIEWER)
   )
 endif()
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(relocation_config_test test/relocation_config_test.cpp)
+  target_include_directories(relocation_config_test PRIVATE include)
+  ament_target_dependencies(relocation_config_test rclcpp rclcpp_lifecycle)
+endif()
+
 ament_auto_package()
