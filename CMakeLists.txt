@@ -109,6 +109,11 @@ if(BUILD_TESTING)
   target_include_directories(rviz_viewer_test PRIVATE include)
   target_link_libraries(rviz_viewer_test rviz_viewer glim::glim)
   ament_target_dependencies(rviz_viewer_test rclcpp rclcpp_lifecycle sensor_msgs geometry_msgs)
+
+  find_package(Eigen3 REQUIRED)
+  ament_add_gtest(odometry_twist_test test/odometry_twist_test.cpp)
+  target_include_directories(odometry_twist_test PRIVATE include)
+  target_link_libraries(odometry_twist_test Eigen3::Eigen)
 endif()
 
 ament_auto_package()

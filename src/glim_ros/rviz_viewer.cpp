@@ -1,4 +1,5 @@
 #include <glim_ros/rviz_viewer.hpp>
+#include <glim_ros/odometry_twist.hpp>
 
 #include <mutex>
 #include <spdlog/spdlog.h>
@@ -289,9 +290,15 @@ void RvizViewer::odometry_new_frame(const EstimationFrame::ConstPtr& new_frame, 
     odom.pose.pose.orientation.z = quat_odom_imu.z();
     odom.pose.pose.orientation.w = quat_odom_imu.w();
 
-    odom.twist.twist.linear.x = v_odom_imu.x();
-    odom.twist.twist.linear.y = v_odom_imu.y();
-    odom.twist.twist.linear.z = v_odom_imu.z();
+    // nav_msgs/Odometry expresses the twist in child_frame_id. Upstream GLIM
+    // copies v_world_imu (odom frame) here instead and leaves angular at zero.
+    const ImuTwist twist = imu_twist_at_frame_stamp(T_odom_imu, v_odom_imu, new_frame->imu_rate_trajectory);
+    odom.twist.twist.linear.x = twist.linear.x();
+    odom.twist.twist.linear.y = twist.linear.y();
+    odom.twist.twist.linear.z = twist.linear.z();
+    odom.twist.twist.angular.x = twist.angular.x();
+    odom.twist.twist.angular.y = twist.angular.y();
+    odom.twist.twist.angular.z = twist.angular.z();
 
     odom_pub->publish(odom);
 
@@ -321,9 +328,17 @@ void RvizViewer::odometry_new_frame(const EstimationFrame::ConstPtr& new_frame, 
     odom.pose.pose.orientation.z = quat_odom_imuend.z();
     odom.pose.pose.orientation.w = quat_odom_imuend.w();
 
-    odom.twist.twist.linear.x = v_odom_imu.x();
-    odom.twist.twist.linear.y = v_odom_imu.y();
-    odom.twist.twist.linear.z = v_odom_imu.z();
+    // Twist in child_frame_id at the scan-end stamp; without an IMU-rate
+    // trajectory the scan-end pose is the stamp pose, so reuse the stamp twist.
+    const ImuTwist twist = new_frame->imu_rate_trajectory.cols() >= 2
+                             ? imu_twist_at_scan_end(new_frame->imu_rate_trajectory)
+                             : imu_twist_at_frame_stamp(T_odom_imu, v_odom_imu, new_frame->imu_rate_trajectory);
+    odom.twist.twist.linear.x = twist.linear.x();
+    odom.twist.twist.linear.y = twist.linear.y();
+    odom.twist.twist.linear.z = twist.linear.z();
+    odom.twist.twist.angular.x = twist.angular.x();
+    odom.twist.twist.angular.y = twist.angular.y();
+    odom.twist.twist.angular.z = twist.angular.z();
 
     odom_scan_end_pub->publish(odom);
 
