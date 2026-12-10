@@ -268,6 +268,8 @@ std::string create_effective_config_from_ros_params(
     declare_and_get<std::string>(node, "odometry_estimation.start_time_topic", odometry_estimation.value("start_time_topic", "/start_time"));
   odometry_estimation["coverage_timeout_ms"] =
     declare_and_get<int>(node, "odometry_estimation.coverage_timeout_ms", odometry_estimation.value("coverage_timeout_ms", 300));
+  odometry_estimation["maximum_frame_age_s"] =
+    declare_and_get<double>(node, "odometry_estimation.maximum_frame_age_s", odometry_estimation.value("maximum_frame_age_s", 0.0));
   odometry_estimation["deskew_sample_dt"] =
     declare_and_get<double>(node, "odometry_estimation.deskew_sample_dt", odometry_estimation.value("deskew_sample_dt", 0.01));
   odometry_estimation["covariance_estimation_num_threads"] =
