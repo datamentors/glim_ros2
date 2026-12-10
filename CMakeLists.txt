@@ -110,6 +110,10 @@ if(BUILD_TESTING)
   target_link_libraries(rviz_viewer_test rviz_viewer glim::glim)
   ament_target_dependencies(rviz_viewer_test rclcpp rclcpp_lifecycle sensor_msgs geometry_msgs)
 
+  ament_add_gtest(parameter_config_test test/parameter_config_test.cpp)
+  target_include_directories(parameter_config_test PRIVATE include)
+  ament_target_dependencies(parameter_config_test rclcpp rclcpp_lifecycle)
+
   find_package(Eigen3 REQUIRED)
   ament_add_gtest(odometry_twist_test test/odometry_twist_test.cpp)
   target_include_directories(odometry_twist_test PRIVATE include)

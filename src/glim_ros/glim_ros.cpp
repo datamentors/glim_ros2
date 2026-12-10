@@ -54,6 +54,7 @@
 #include <glim/mapping/async_global_mapping.hpp>
 #include <glim_ros/ros_compatibility.hpp>
 #include <glim_ros/ros_qos.hpp>
+#include <glim_ros/parameter_config.hpp>
 
 namespace glim {
 
@@ -64,16 +65,7 @@ namespace {
 // on kSyncedMarkerPath's use below for why this file exists at all.
 constexpr const char* kSyncedMarkerPath = "/tmp/glim_ros_synced_resple_start_time_ns";
 
-template <typename T>
-T declare_and_get(rclcpp_lifecycle::LifecycleNode& node, const std::string& name, const T& default_value) {
-  if (!node.has_parameter(name)) {
-    node.declare_parameter<T>(name, default_value);
-  }
-
-  T value = default_value;
-  node.get_parameter(name, value);
-  return value;
-}
+using detail::declare_and_get;
 
 // For the handful of fields that genuinely differ between mapping and
 // localization mode (so_name, extension_modules -- everything else is
@@ -501,6 +493,7 @@ std::string create_effective_config_from_ros_params(
     auto& global_mapping_reloc = config_global_mapping_reloc["global_mapping_reloc"];
     global_mapping_reloc["reference_map_path"] =
       declare_and_get<std::string>(node, "global_mapping_reloc.reference_map_path", global_mapping_reloc.value("reference_map_path", ""));
+    detail::configure_reference_tracking(node, global_mapping_reloc);
     save_json(config_global_mapping_reloc_path, config_global_mapping_reloc);
   }
 
